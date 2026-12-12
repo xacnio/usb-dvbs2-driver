@@ -97,6 +97,11 @@ int dtv_epg_is_event_table(uint8_t table_id)
            (table_id >= 0x50u && table_id <= 0x6fu);
 }
 
+int dtv_epg_is_other_table(uint8_t table_id)
+{
+    return table_id == 0x4fu || (table_id >= 0x60u && table_id <= 0x6fu);
+}
+
 int dtv_epg_section_version(const uint8_t *section, size_t size)
 {
     if (!section || size < 6)

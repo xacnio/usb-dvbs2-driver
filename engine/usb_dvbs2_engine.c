@@ -469,6 +469,26 @@ static void parse_time_section(const uint8_t *section, size_t size)
 static uint64_t g_epg_seen[EPG_SEEN_SLOTS];
 static size_t g_epg_seen_count;
 
+/* Services this transport describes in its own tables. Another transport
+ * may send its own schedule under the same service number (a platform's
+ * guide for a channel it carries), which put two programmes in the same
+ * hour; for these services only their own tables are forwarded. */
+#define EPG_OWN_MAX 256u
+
+static uint16_t g_epg_own[EPG_OWN_MAX];
+static size_t g_epg_own_count;
+
+static int epg_own_service(uint16_t service_id, int add)
+{
+    size_t i;
+    for (i = 0; i < g_epg_own_count; ++i)
+        if (g_epg_own[i] == service_id)
+            return 1;
+    if (add && g_epg_own_count < EPG_OWN_MAX)
+        g_epg_own[g_epg_own_count++] = service_id;
+    return 0;
+}
+
 static int epg_already_sent(uint16_t service_id, uint16_t event_id,
                             int version)
 {
@@ -504,7 +524,13 @@ static void forward_epg_section(const uint8_t *section, size_t size)
     dtv_epg_event events[64];
     size_t count, i;
     int version = dtv_epg_section_version(section, size);
+    uint16_t service_id;
     if (version < 0)
+        return;
+    service_id = (uint16_t)((section[3] << 8) | section[4]);
+    if (!dtv_epg_is_other_table(section[0]))
+        epg_own_service(service_id, 1);
+    else if (epg_own_service(service_id, 0))
         return;
     count = dtv_epg_parse_section(section, size, events,
                                   sizeof(events) / sizeof(events[0]));
@@ -1797,6 +1823,7 @@ static void set_channel(uint16_t svc, uint16_t pmt, uint16_t vpid,
      * long ago; forgetting lets them be sent again on return. */
     memset(g_epg_seen, 0, sizeof(g_epg_seen));
     g_epg_seen_count = 0;
+    g_epg_own_count = 0;
     dtv_atomic_inc(&g_pid_epoch);
     /* Park the CAM client until the new PMT names its CA systems, or it
      * would keep asking on the previous ECM pid and install the answer

@@ -112,6 +112,14 @@ int main(void)
     CHECK(!dtv_epg_is_event_table(0x42));  /* SDT */
     CHECK(!dtv_epg_is_event_table(0x70));  /* TDT */
     CHECK(!dtv_epg_is_event_table(0x40));  /* NIT */
+    /* Which of them speak for another transport. */
+    CHECK(!dtv_epg_is_other_table(0x4e));
+    CHECK(dtv_epg_is_other_table(0x4f));
+    CHECK(!dtv_epg_is_other_table(0x50));
+    CHECK(!dtv_epg_is_other_table(0x5f));
+    CHECK(dtv_epg_is_other_table(0x60));
+    CHECK(dtv_epg_is_other_table(0x6f));
+    CHECK(!dtv_epg_is_other_table(0x70));
 
     /* One event with known times: MJD 60543 is 2024-08-21, and
      * 2024-08-21 20:00:00 UTC is 1724270400 seconds since the epoch, both

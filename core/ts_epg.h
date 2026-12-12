@@ -16,7 +16,8 @@
  *
  * They parse the same way and nothing here cares which arrived: Turksat
  * fills present/following everywhere and the schedule only on some
- * services, so every event that turns up is kept.
+ * services, so every event that turns up is kept. The engine only drops
+ * another transport's events for a service this one describes itself.
  *
  * Pure data work -- bytes in, events out, no state or I/O -- so it can be
  * checked against a real capture from a test. */
@@ -41,6 +42,9 @@ typedef struct dtv_epg_event {
 
 /* Is this table id one of the four above? */
 int dtv_epg_is_event_table(uint8_t table_id);
+
+/* Is it one of the two about another transport (0x4F, 0x60..0x6F)? */
+int dtv_epg_is_other_table(uint8_t table_id);
 
 /* Reads one EIT section into out (up to max_events); returns how many were
  * written. 0 is normal: the standard uses empty sections to delimit the
