@@ -2,7 +2,7 @@ name: build
 
 # Branches other than master, and pull requests, are compiled and tested on
 # Windows (x64 and ARM64, UCRT llvm-mingw, MinGW Makefiles), Linux (x86-64
-# and ARM64) and macOS (Apple silicon), plus two variants on Linux: without
+# and ARM64) and macOS (Apple silicon and Intel), plus two variants on Linux: without
 # the card server client, and with the plain C descrambler word forced on x86.
 # A push to master is release.yml's trigger, which builds and tests the same
 # before publishing. Nothing is uploaded: a build is quick to make again.
@@ -98,6 +98,8 @@ jobs:
             runs-on: ubuntu-24.04-arm
           - name: macos-arm64
             runs-on: macos-15
+          - name: macos-x64
+            runs-on: macos-15-intel
           - name: linux-x64-no-camd
             runs-on: ubuntu-24.04
             cmake-args: -DUSB_DVBS2_CAMD=OFF

@@ -140,7 +140,7 @@ No driver is needed: libusb talks to the receiver directly.
 `firmware/` (and `libusb-1.0.dll` on Windows), ready to run, `include/` and
 `lib/` with the SDK, and on Linux `share/udev/` with the rule. Every push to
 `master` publishes one per system (Windows x64 and ARM64, Linux x64 and
-ARM64, macOS ARM64) as a release, tagged with the version in
+ARM64, macOS ARM64 and x64) as a release, tagged with the version in
 `CMakeLists.txt` and the commit.
 
 The build copies the firmware into `firmware/` beside the executables, so they
