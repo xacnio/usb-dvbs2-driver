@@ -11,6 +11,15 @@ starts the daemon through the client library, and plays the MPEG-TS stream
 it sends over UDP; `usb-dvbs2` is one such program. A project can also carry
 this repository as a `git submodule` and build it with `add_subdirectory`.
 
+## Used by
+
+| Project | Platforms | How it runs the receiver |
+|---|---|---|
+| [Alptra TV](https://github.com/xacnio/alptra-tv-rs) | Windows, Linux, macOS | Starts the daemon through the client library; satellite channels sit in one list with IPTV, with recording, timeshift and network sharing |
+| [Alptra TV for Android](https://github.com/xacnio/alptra-tv-android) | Phones, tablets, Android TV | Runs the engine in-process over JNI; the receiver is opened through Android's USB host API |
+
+Using the driver in your own project? Open a pull request to add it here.
+
 ## Supported hardware
 
 Two receivers built on the same parts (IT9303 USB bridge, AVL6261
