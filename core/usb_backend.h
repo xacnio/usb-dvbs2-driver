@@ -39,6 +39,13 @@ int  dtv_usb_list(uint16_t vid, uint16_t pid, dtv_usb_device_info *items,
                   size_t capacity, size_t *count);
 void dtv_usb_close(dtv_usb *u);
 
+/* A receiver the operating system has already opened, handed over as a file
+ * descriptor (Android: UsbDeviceConnection.getFileDescriptor()). While one
+ * is set, dtv_usb_list() reports only that device and dtv_usb_open_index()
+ * wraps the descriptor instead of enumerating the bus, which an app may not
+ * do on Android. fd < 0 clears it. The descriptor stays the caller's. */
+void dtv_usb_set_system_device(int fd, uint16_t vid, uint16_t pid);
+
 /* Set the command endpoints (defaults above). */
 void dtv_usb_set_cmd_eps(dtv_usb *u, uint8_t ep_out, uint8_t ep_in);
 
