@@ -13,6 +13,38 @@ struct dtv_usb {
     uint8_t ep_cmd_in;
 };
 
+static int g_system_fd = -1;
+static uint16_t g_system_vid, g_system_pid;
+
+void dtv_usb_set_system_device(int fd, uint16_t vid, uint16_t pid)
+{
+    g_system_fd = fd;
+    g_system_vid = vid;
+    g_system_pid = pid;
+}
+
+static int system_device_matches(uint16_t vid, uint16_t pid)
+{
+    return g_system_fd >= 0 && g_system_vid == vid && g_system_pid == pid;
+}
+
+static int open_system_device(dtv_usb *u)
+{
+    int r = libusb_set_option(NULL, LIBUSB_OPTION_NO_DEVICE_DISCOVERY);
+    if (r != 0 && r != LIBUSB_ERROR_NOT_SUPPORTED)
+        return r;
+    r = libusb_init(&u->ctx);
+    if (r != 0)
+        return r;
+    r = libusb_wrap_sys_device(u->ctx, (intptr_t)g_system_fd, &u->h);
+    if (r != 0 || !u->h) {
+        libusb_exit(u->ctx);
+        u->ctx = NULL;
+        return r != 0 ? r : LIBUSB_ERROR_NO_DEVICE;
+    }
+    return 0;
+}
+
 int dtv_usb_open_index(dtv_usb **out, uint16_t vid, uint16_t pid,
                        unsigned index)
 {
@@ -27,6 +59,22 @@ int dtv_usb_open_index(dtv_usb **out, uint16_t vid, uint16_t pid,
 
     u->ep_cmd_out = DTV_EP_CMD_OUT;
     u->ep_cmd_in  = DTV_EP_CMD_IN;
+
+    if (system_device_matches(vid, pid)) {
+        if (index != 0 || (r = open_system_device(u)) != 0) {
+            free(u);
+            return index != 0 ? LIBUSB_ERROR_NO_DEVICE : r;
+        }
+        r = libusb_claim_interface(u->h, 0);
+        if (r != 0) {
+            libusb_close(u->h);
+            libusb_exit(u->ctx);
+            free(u);
+            return r;
+        }
+        *out = u;
+        return 0;
+    }
 
     r = libusb_init(&u->ctx);
     if (r != 0) {
@@ -107,6 +155,17 @@ int dtv_usb_list(uint16_t vid, uint16_t pid, dtv_usb_device_info *items,
     if (!count || (capacity != 0 && !items))
         return LIBUSB_ERROR_INVALID_PARAM;
     *count = 0;
+    if (g_system_fd >= 0) {
+        if (!system_device_matches(vid, pid))
+            return 0;
+        if (capacity > 0) {
+            memset(&items[0], 0, sizeof(items[0]));
+            items[0].vid = vid;
+            items[0].pid = pid;
+        }
+        *count = 1;
+        return 0;
+    }
     r = libusb_init(&context);
     if (r != 0)
         return r;
